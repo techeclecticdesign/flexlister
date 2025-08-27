@@ -5,16 +5,17 @@ interface Props {
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
+  color?: "primary" | "error";
 }
 
-export default function MiniButton({ children, onClick, disabled }: Props) {
+export default function MiniButton({ children, onClick, disabled, color = "primary" }: Props) {
   return (
     <Button
       size="small"
       variant="contained"
-      color="error"
       onClick={onClick}
       disabled={disabled}
+      color={color}
       sx={{
         minWidth: 60,
         padding: "2px 6px",

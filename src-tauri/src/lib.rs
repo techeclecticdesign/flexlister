@@ -23,6 +23,84 @@ struct Settings {
 }
 
 #[command]
+fn move_item(
+    source: i64,
+    dest_hover: i64,
+    state: tauri::State<Arc<Mutex<Connection>>>,
+) -> Result<(), String> {
+    let mut conn = state.lock().map_err(|e| e.to_string())?;
+    let tx = conn.transaction().map_err(|e| e.to_string())?;
+    let n: i64 = tx
+        .query_row("SELECT COUNT(*) FROM items", [], |row| row.get(0))
+        .map_err(|e| e.to_string())?;
+
+    if n == 0 {
+        return Ok(());
+    }
+
+    if !(1..=n).contains(&source) {
+        return Err(format!("source position {} out of range 1..{}", source, n));
+    }
+
+    if !(0..=n + 1).contains(&dest_hover) {
+        return Err(format!(
+            "dest_hover {} out of allowed range 0..{}",
+            dest_hover,
+            n + 1
+        ));
+    }
+
+    let r: i64 = if dest_hover == 0 {
+        1
+    } else if dest_hover == n + 1 {
+        n
+    } else {
+        dest_hover
+    };
+
+    if r == source {
+        return Ok(());
+    }
+
+    let moved_rowid: i64 = tx
+        .query_row(
+            "SELECT rowid FROM items WHERE position = ?1",
+            params![source],
+            |row| row.get(0),
+        )
+        .map_err(|e| e.to_string())?;
+
+    if r < source {
+        tx.execute(
+            "UPDATE items SET position = position + 1 WHERE position >= ?1 AND position < ?2",
+            params![r, source],
+        )
+        .map_err(|e| e.to_string())?;
+
+        tx.execute(
+            "UPDATE items SET position = ?1 WHERE rowid = ?2",
+            params![r, moved_rowid],
+        )
+        .map_err(|e| e.to_string())?;
+    } else {
+        tx.execute(
+            "UPDATE items SET position = position - 1 WHERE position > ?1 AND position <= ?2",
+            params![source, r],
+        )
+        .map_err(|e| e.to_string())?;
+
+        tx.execute(
+            "UPDATE items SET position = ?1 WHERE rowid = ?2",
+            params![r, moved_rowid],
+        )
+        .map_err(|e| e.to_string())?;
+    }
+
+    tx.commit().map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[command]
 fn shuffle_items(state: tauri::State<Arc<Mutex<Connection>>>) -> Result<(), String> {
     let mut conn = state.lock().map_err(|e| e.to_string())?;
     let tx = conn.transaction().map_err(|e| e.to_string())?;
@@ -184,6 +262,7 @@ pub fn run() -> anyhow::Result<()> {
             add_item,
             remove_item,
             shuffle_items,
+            move_item,
         ])
         .run(tauri::generate_context!())
         .map_err(|e| anyhow::anyhow!("tauri runtime error: {}", e))?;

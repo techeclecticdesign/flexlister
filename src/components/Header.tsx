@@ -4,13 +4,19 @@ import SettingsDialog from "./SettingsDialog";
 import IconButton from "@mui/material/IconButton";
 import SettingsIcon from "@mui/icons-material/Settings";
 import AddIcon from "@mui/icons-material/Add";
+import CloseIcon from "@mui/icons-material/Close";
 import ShuffleRoundedIcon from "@mui/icons-material/ShuffleRounded";
 import AddItemDialog from "./AddItemDialog";
 import ConfirmWarningDialog from "./ConfirmWarningDialog";
 
 type Settings = { title: string; items_label: string };
 
-export default function Header() {
+type Props = {
+  moveMode?: boolean;
+  onExitMove?: () => void;
+};
+
+export default function Header({ moveMode = false, onExitMove }: Props) {
   const [title, setTitle] = useState<string>("FlexLister List");
   const [itemsLabel, setItemsLabel] = useState<string>("Items");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -67,49 +73,70 @@ export default function Header() {
 
   return (
     <>
-      <header
-        style={{
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "8px 8px 8px 16px",
-          background: "PowderBlue",
-        }}
-      >
-        <h1 style={{ margin: 0, fontSize: 24, textAlign: "left" }}>{title}</h1>
-        <div>
-          <IconButton aria-label="add-item" onClick={() => setAddDialogOpen(true)} size="large">
-            <AddIcon />
-          </IconButton>
-          <IconButton
-            aria-label="shuffle"
-            onClick={handleShuffle}
-            size="large"
-            disabled={shuffling}
-            sx={{ ml: 1 }}
+      <header style={{ padding: "8px 0 16px 24px", background: "PowderBlue" }}>
+        {moveMode ? (
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+            }}
           >
-            <ShuffleRoundedIcon />
-          </IconButton>
-          <IconButton
-            aria-label="settings"
-            onClick={() => setDialogOpen(true)}
-            size="large"
-            sx={{ ml: 1 }}
+            <div style={{ width: 48 }} />
+            <div style={{ flex: 1 }}>
+              <h2 style={{ margin: 0, textAlign: "center", fontSize: 24 }}>
+                Select destination position
+              </h2>
+            </div>
+            <div>
+              <IconButton aria-label="cancel-move" onClick={() => onExitMove?.()} size="large">
+                <CloseIcon />
+              </IconButton>
+            </div>
+          </div>
+        ) : (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+            }}
           >
-            <SettingsIcon />
-          </IconButton>
-        </div>
-
-        <AddItemDialog
-          open={addDialogOpen}
-          onClose={() => setAddDialogOpen(false)}
-          onAdded={() => {
-            window.dispatchEvent(new Event("items-changed"));
-            setAddDialogOpen(false);
-          }}
-        />
+            <h1 style={{ margin: 0, fontSize: 24, textAlign: "left" }}>{title}</h1>
+            <div>
+              <IconButton aria-label="add-item" onClick={() => setAddDialogOpen(true)} size="large">
+                <AddIcon />
+              </IconButton>
+              <IconButton
+                aria-label="shuffle"
+                onClick={handleShuffle}
+                size="large"
+                disabled={shuffling}
+                sx={{ ml: 1 }}
+              >
+                <ShuffleRoundedIcon />
+              </IconButton>
+              <IconButton
+                aria-label="settings"
+                onClick={() => setDialogOpen(true)}
+                size="large"
+                sx={{ ml: 1 }}
+              >
+                <SettingsIcon />
+              </IconButton>
+            </div>
+          </div>
+        )}
       </header>
 
+      <AddItemDialog
+        open={addDialogOpen}
+        onClose={() => setAddDialogOpen(false)}
+        onAdded={() => {
+          window.dispatchEvent(new Event("items-changed"));
+          setAddDialogOpen(false);
+        }}
+      />
       <SettingsDialog
         open={dialogOpen}
         initialTitle={title}
