@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
   Dialog,
@@ -18,6 +18,19 @@ type Props = {
 export default function AddItemDialog({ open, onClose, onAdded }: Props) {
   const [name, setName] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    setName("");
+    const t = window.setTimeout(() => {
+      if (inputRef.current) {
+        inputRef.current.focus();
+        inputRef.current.select();
+      }
+    }, 0);
+    return () => window.clearTimeout(t);
+  }, [open]);
 
   async function handleSubmit() {
     const trimmed = name.trim();
@@ -46,11 +59,11 @@ export default function AddItemDialog({ open, onClose, onAdded }: Props) {
       <DialogTitle>Add Item</DialogTitle>
       <DialogContent>
         <TextField
-          autoFocus
           margin="dense"
           label="Name"
           fullWidth
           value={name}
+          inputRef={inputRef}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
