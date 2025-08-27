@@ -68,6 +68,19 @@ export default function ItemsList({
     onStartMove?.(position);
   };
 
+  const moveToBottom = async (position: number) => {
+    if (moving) return;
+    setMoving(true);
+    try {
+      await invoke("move_item", { source: position, destHover: items.length + 1 });
+      onMoveComplete?.();
+    } catch (e) {
+      console.error("move_item (moveToBottom) failed:", e);
+    } finally {
+      setMoving(false);
+    }
+  };
+
   return (
     <ul style={{ listStyle: "none", padding: 0, marginBottom: 8 }}>
       {items.length === 0 ? (
@@ -151,6 +164,15 @@ export default function ItemsList({
                   disabled={moving}
                 >
                   Move
+                </MiniButton>
+                <MiniButton
+                  onClick={() => {
+                    void moveToBottom(it.position);
+                  }}
+                  color="success"
+                  disabled={moving}
+                >
+                  Bottom
                 </MiniButton>
               </div>
             </li>

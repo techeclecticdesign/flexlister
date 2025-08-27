@@ -5,7 +5,7 @@ interface Props {
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
-  color?: "primary" | "error";
+  color?: "primary" | "error" | "success";
 }
 
 export default function MiniButton({ children, onClick, disabled, color = "primary" }: Props) {
