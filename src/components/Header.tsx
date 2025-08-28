@@ -9,7 +9,7 @@ import ShuffleRoundedIcon from "@mui/icons-material/ShuffleRounded";
 import AddItemDialog from "./AddItemDialog";
 import ConfirmWarningDialog from "./ConfirmWarningDialog";
 
-type Settings = { title: string; items_label: string };
+type Settings = { title: string };
 
 type Props = {
   moveMode?: boolean;
@@ -18,7 +18,6 @@ type Props = {
 
 export default function Header({ moveMode = false, onExitMove }: Props) {
   const [title, setTitle] = useState<string>("FlexLister List");
-  const [itemsLabel, setItemsLabel] = useState<string>("Items");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [shuffling, setShuffling] = useState(false);
@@ -30,7 +29,6 @@ export default function Header({ moveMode = false, onExitMove }: Props) {
       .then((s) => {
         if (!mounted || !s) return;
         setTitle(s.title ?? "FlexLister List");
-        setItemsLabel(s.items_label ?? "Items");
       })
       .catch((e) => {
         console.error("get_settings failed:", e);
@@ -40,11 +38,10 @@ export default function Header({ moveMode = false, onExitMove }: Props) {
     };
   }, []);
 
-  const handleApply = async (newTitle: string, newItemsLabel: string) => {
+  const handleApply = async (newTitle: string) => {
     try {
-      await invoke("update_settings", { title: newTitle, itemsLabel: newItemsLabel });
+      await invoke("update_settings", { title: newTitle });
       setTitle(newTitle);
-      setItemsLabel(newItemsLabel);
       setDialogOpen(false);
     } catch (err) {
       console.error("update_settings failed:", err);
@@ -140,7 +137,6 @@ export default function Header({ moveMode = false, onExitMove }: Props) {
       <SettingsDialog
         open={dialogOpen}
         initialTitle={title}
-        initialItemsLabel={itemsLabel}
         onClose={() => setDialogOpen(false)}
         onApply={handleApply}
       />

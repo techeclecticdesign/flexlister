@@ -19,7 +19,6 @@ struct ItemRow {
 #[derive(Serialize)]
 struct Settings {
     title: String,
-    items_label: String,
 }
 
 #[command]
@@ -185,29 +184,20 @@ fn add_item(name: String, state: tauri::State<Arc<Mutex<Connection>>>) -> Result
 fn get_settings(state: tauri::State<Arc<Mutex<Connection>>>) -> Result<Settings, String> {
     let conn = state.lock().map_err(|e| e.to_string())?;
     let mut stmt = conn
-        .prepare("SELECT title, items_label FROM settings WHERE id = 1")
+        .prepare("SELECT title FROM settings WHERE id = 1")
         .map_err(|e| e.to_string())?;
-    stmt.query_row([], |row| {
-        Ok(Settings {
-            title: row.get(0)?,
-            items_label: row.get(1)?,
-        })
-    })
-    .map_err(|e| e.to_string())
+    stmt.query_row([], |row| Ok(Settings { title: row.get(0)? }))
+        .map_err(|e| e.to_string())
 }
 
 #[command]
 fn update_settings(
     state: tauri::State<Arc<Mutex<Connection>>>,
     title: String,
-    items_label: String,
 ) -> Result<(), String> {
     let conn = state.lock().map_err(|e| e.to_string())?;
-    conn.execute(
-        "UPDATE settings SET title = ?, items_label = ? WHERE id = 1",
-        params![title, items_label],
-    )
-    .map_err(|e| e.to_string())?;
+    conn.execute("UPDATE settings SET title = ? WHERE id = 1", params![title])
+        .map_err(|e| e.to_string())?;
     Ok(())
 }
 

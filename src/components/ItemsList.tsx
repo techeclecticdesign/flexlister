@@ -24,7 +24,7 @@ export default function ItemsList({
   const [moving, setMoving] = useState(false);
 
   const rowStyle = {
-    padding: "1px 25%",
+    padding: "1px 20%",
     display: "flex",
     alignItems: "center",
     gap: 12,
@@ -84,7 +84,7 @@ export default function ItemsList({
   return (
     <ul style={{ listStyle: "none", padding: 0, marginBottom: 8 }}>
       {items.length === 0 ? (
-        <li style={{ padding: "1px 25%", color: "#666" }}>No items yet.</li>
+        <li style={{ padding: "1px 20%", color: "#666" }}>No items yet.</li>
       ) : (
         items.map((it, idx) => {
           const isHovered = hovered === it.position;
@@ -215,7 +215,7 @@ export default function ItemsList({
           style={{
             flex: 1,
             textAlign: "left",
-            padding: "1px 25%",
+            padding: "1px 20%",
             background: moveMode && hovered === items.length + 1 ? "#d8d8d8" : "transparent",
             borderRadius: 4,
             transition: "background 120ms linear",

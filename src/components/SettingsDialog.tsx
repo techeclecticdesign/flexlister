@@ -9,36 +9,27 @@ import Button from "@mui/material/Button";
 type Props = {
   open: boolean;
   initialTitle: string;
-  initialItemsLabel: string;
   onClose: () => void;
-  onApply: (title: string, itemsLabel: string) => Promise<void> | void;
+  onApply: (title: string) => Promise<void> | void;
 };
 
-export default function SettingsDialog({
-  open,
-  initialTitle,
-  initialItemsLabel,
-  onClose,
-  onApply,
-}: Props) {
+export default function SettingsDialog({ open, initialTitle, onClose, onApply }: Props) {
   const [title, setTitle] = useState(initialTitle);
-  const [itemsLabel, setItemsLabel] = useState(initialItemsLabel);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (open) {
       setTitle(initialTitle);
-      setItemsLabel(initialItemsLabel);
       setError(null);
     }
-  }, [open, initialTitle, initialItemsLabel]);
+  }, [open, initialTitle]);
 
   const handleApply = async () => {
     setSaving(true);
     setError(null);
     try {
-      await onApply(title, itemsLabel);
+      await onApply(title);
     } catch (e: any) {
       console.error("apply settings failed:", e);
       setError(e?.toString?.() ?? "Failed to save settings");
@@ -57,14 +48,6 @@ export default function SettingsDialog({
           margin="normal"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          disabled={saving}
-        />
-        <TextField
-          label="Item Label"
-          fullWidth
-          margin="normal"
-          value={itemsLabel}
-          onChange={(e) => setItemsLabel(e.target.value)}
           disabled={saving}
         />
         {error && <div style={{ color: "red", marginTop: 8 }}>{error}</div>}

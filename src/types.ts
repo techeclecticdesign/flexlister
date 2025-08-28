@@ -5,5 +5,4 @@ export type Item = {
 
 export type Settings = {
   title: string;
-  items_label: string;
 };
